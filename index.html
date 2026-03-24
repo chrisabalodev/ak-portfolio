@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abalo Kondoh — Fullstack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── DARK (défaut) ── */
+  :root {
+    --bg: #050810;
+    --bg2: #0a0f1e;
+    --accent: #00c4a8;
+    --accent2: #7b2fff;
+    --text: #e8eaf6;
+    --muted: #4a5580;
+    --border: rgba(0,196,168,0.15);
+    --card: rgba(10,15,30,0.8);
+    --glow: 0 0 30px rgba(0,196,168,0.15);
+    --nav-bg: rgba(5,8,16,0.88);
+    --grid-color: rgba(0,196,168,0.03);
+    --orb-color: rgba(123,47,255,0.15);
+    --toggle-icon: '☀';
+  }
+
+  /* ── LIGHT ── */
+  html.light {
+    --bg: #f0f2f8;
+    --bg2: #e4e8f4;
+    --accent: #0097a7;
+    --accent2: #6200ea;
+    --text: #0d1117;
+    --muted: #7a869a;
+    --border: rgba(0,151,167,0.18);
+    --card: rgba(255,255,255,0.85);
+    --glow: 0 4px 24px rgba(0,151,167,0.12);
+    --nav-bg: rgba(240,242,248,0.92);
+    --grid-color: rgba(0,151,167,0.05);
+    --orb-color: rgba(98,0,234,0.08);
+    --toggle-icon: '☾';
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    transition: background 0.4s, color 0.4s;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 6vw;
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--accent); letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── MAIN ── */
+  main { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 6vw; }
+  section { padding: 120px 0 60px; }
+
+  /* ── HERO ── */
+  #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 100px; position: relative; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 28px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+  .hero-tag::before { content:''; display:block; width:24px; height:1px; background:var(--accent); }
+  .hero-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(52px, 9vw, 110px); line-height: 0.9; letter-spacing: -4px; margin-bottom: 24px; opacity: 0; animation: fadeUp 0.8s 0.35s forwards; }
+  .hero-name span { display: block; -webkit-text-stroke: 1px rgba(0,245,212,0.4); color: transparent; }
+  .hero-bio { max-width: 520px; color: var(--muted); font-size: 13px; line-height: 1.9; margin-bottom: 48px; opacity: 0; animation: fadeUp 0.8s 0.5s forwards; }
+  .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; opacity:0; animation: fadeUp 0.8s 0.65s forwards; }
+  .hero-orb { position: absolute; right: -100px; top: 50%; transform: translateY(-50%); width: 500px; height: 500px; background: radial-gradient(circle, var(--orb-color) 0%, transparent 70%); pointer-events: none; animation: pulse 6s ease-in-out infinite; }
+
+  /* ── BUTTONS ── */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; border: 1px solid var(--accent); color: var(--accent); background: transparent; cursor: none; transition: all 0.25s; position: relative; overflow: hidden; }
+  .btn::before { content:''; position:absolute; inset:0; background:var(--accent); transform: translateX(-101%); transition: transform 0.25s; }
+  .btn:hover { color: var(--bg); }
+  .btn:hover::before { transform: translateX(0); }
+  .btn span { position: relative; z-index: 1; }
+  .btn-ghost { border-color: var(--border); color: var(--muted); }
+  .btn-ghost::before { background: rgba(255,255,255,0.05); }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* ── SECTION HEADER ── */
+  .sec-header { display: flex; align-items: center; gap: 16px; margin-bottom: 60px; }
+  .sec-num { font-size: 11px; color: var(--accent); letter-spacing: 2px; }
+  .sec-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 44px); letter-spacing: -2px; }
+  .sec-line { flex: 1; height: 1px; background: var(--border); margin-left: 8px; }
+
+  /* ── SKILLS ── */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; }
+  .skill-card { background: var(--card); border: 1px solid var(--border); padding: 28px; transition: border-color 0.3s, box-shadow 0.3s; opacity: 0; transform: translateY(20px); }
+  .skill-card.visible { animation: fadeUp 0.6s forwards; }
+  .skill-card:hover { border-color: rgba(0,245,212,0.3); box-shadow: var(--glow); }
+  .skill-cat { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); color: var(--muted); transition: all 0.2s; }
+  .skill-card:hover .tag { border-color: rgba(0,245,212,0.25); color: var(--text); }
+
+  /* ── EXPERIENCE ── */
+  .exp-list { display: flex; flex-direction: column; gap: 2px; }
+  .exp-item { border: 1px solid var(--border); background: var(--card); overflow: hidden; transition: border-color 0.3s; opacity: 0; transform: translateY(20px); }
+  .exp-item.visible { animation: fadeUp 0.6s forwards; }
+  .exp-item:hover { border-color: rgba(0,245,212,0.3); }
+  .exp-header { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 24px; padding: 24px 28px; cursor: none; }
+  .exp-year { font-size: 12px; color: var(--accent); letter-spacing: 1px; }
+  .exp-info h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: -0.5px; margin-bottom: 2px; }
+  .exp-info p { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .exp-toggle { width: 28px; height: 28px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 18px; transition: transform 0.3s; user-select: none; }
+  .exp-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .exp-body.open { max-height: 500px; }
+  .exp-tasks { padding: 0 28px 24px 132px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .exp-tasks li { color: var(--muted); font-size: 12px; line-height: 1.8; padding-left: 16px; position: relative; }
+  .exp-tasks li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ── PROJECTS ── */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px; }
+  .proj-card { background: var(--card); border: 1px solid var(--border); padding: 32px; position: relative; overflow: hidden; transition: border-color 0.3s, transform 0.3s; opacity: 0; transform: translateY(20px); text-decoration: none; display: block; color: inherit; }
+  .proj-card.visible { animation: fadeUp 0.5s forwards; }
+  .proj-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+  .proj-card:hover { border-color: rgba(0,245,212,0.3); transform: translateY(-4px); }
+  .proj-card:hover::before { transform: scaleX(1); }
+  .proj-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .proj-company { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+  .proj-year { font-size: 11px; color: var(--muted); }
+  .proj-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -1px; margin-bottom: 20px; }
+  .proj-tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+  .proj-link { font-size: 11px; color: var(--muted); letter-spacing: 1px; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+  .proj-card:hover .proj-link { color: var(--accent); }
+
+  /* ── PAGINATION ── */
+  .pagination-wrap { margin-top: 48px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .pagination-info { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .pagination-info span { color: var(--accent); }
+  .pagination-controls { display: flex; align-items: center; gap: 8px; }
+  .page-btn { width: 40px; height: 40px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; cursor: none; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .page-btn.active { border-color: var(--accent); color: var(--bg); background: var(--accent); }
+  .page-btn:disabled { opacity: 0.2; }
+  .page-arrow { width: auto; padding: 0 14px; font-size: 16px; }
+  .show-all-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; cursor: none; transition: all 0.25s; position: relative; overflow: hidden; }
+  .show-all-btn::before { content:''; position:absolute; inset:0; background: rgba(0,245,212,0.06); transform: translateX(-101%); transition: transform 0.25s; }
+  .show-all-btn:hover { border-color: rgba(0,245,212,0.4); color: var(--text); }
+  .show-all-btn:hover::before { transform: translateX(0); }
+  .show-all-btn .badge { background: var(--accent); color: var(--bg); font-size: 10px; padding: 2px 7px; font-weight: 700; }
+
+  /* ── CONTACT ── */
+  .contact-box { border: 1px solid var(--border); background: var(--card); padding: 60px; display: flex; justify-content: space-between; align-items: center; gap: 40px; flex-wrap: wrap; }
+  .contact-text h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 48px); letter-spacing: -2px; margin-bottom: 12px; }
+  .contact-text p { color: var(--muted); font-size: 13px; }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+  .contact-link { display: flex; align-items: center; gap: 12px; color: var(--muted); text-decoration: none; font-size: 12px; transition: color 0.2s; }
+  .contact-link:hover { color: var(--accent); }
+  .contact-link-icon { width: 32px; height: 32px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+  /* ── FOOTER ── */
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 32px 6vw; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; }
+
+  /* ── SCROLL BAR ── */
+  .scroll-bar { position: fixed; top: 0; left: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); z-index: 200; transition: width 0.1s; }
+
+  /* ── CURSOR ── */
+  .cursor { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; mix-blend-mode: screen; transition: transform 0.15s; }
+  .cursor-ring { width: 32px; height: 32px; border: 1px solid rgba(0,196,168,0.4); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transition: width 0.3s, height 0.3s; }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.8; } 50% { transform: translateY(-50%) scale(1.1); opacity: 1; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  .cursor-blink { display: inline-block; width: 2px; height: 1em; background: var(--accent); margin-left: 2px; vertical-align: text-bottom; animation: blink 1s step-end infinite; }
+
+
+  /* ── THEME TOGGLE ── */
+  .theme-toggle {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    flex-shrink: 0;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* light mode card shadow */
+  html.light .skill-card,
+  html.light .exp-item,
+  html.light .proj-card,
+  html.light .contact-box {
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  html.light .hero-name span {
+    -webkit-text-stroke: 1px rgba(0,151,167,0.35);
+  }
+  html.light footer {
+    background: var(--bg2);
+  }
+  html.light nav {
+    border-bottom-color: rgba(0,151,167,0.12);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .exp-header { grid-template-columns: 60px 1fr auto; gap: 12px; }
+    .exp-tasks { padding-left: 16px; }
+    .contact-box { padding: 40px 24px; }
+    .hero-orb { display: none; }
+    body { cursor: auto; }
+    .btn, .show-all-btn, .page-btn { cursor: pointer; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-bar" id="scrollBar"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">AK<span style="color:var(--text)">.</span></div>
+  <div style="display:flex;align-items:center;gap:20px;">
+    <ul class="nav-links">
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Expérience</a></li>
+      <li><a href="#projects">Projets</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" title="Changer de thème">☀</button>
+  </div>
+</nav>
+
+<main>
+  <section id="hero">
+    <div class="hero-orb"></div>
+    <div class="hero-tag">Disponible pour des projets</div>
+    <h1 class="hero-name" id="heroName"></h1>
+    <p class="hero-bio" id="heroBio"></p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn"><span>Voir mes projets</span></a>
+      <a href="#contact" class="btn btn-ghost"><span>Me contacter</span></a>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-header"><span class="sec-num">01</span><h2 class="sec-title">Compétences</h2><div class="sec-line"></div></div>
+    <div class="skills-grid" id="skillsGrid"></div>
+  </section>
+
+  <section id="experience">
+    <div class="sec-header"><span class="sec-num">02</span><h2 class="sec-title">Expériences</h2><div class="sec-line"></div></div>
+    <div class="exp-list" id="expList"></div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-header"><span class="sec-num">03</span><h2 class="sec-title">Projets</h2><div class="sec-line"></div></div>
+    <div class="projects-grid" id="projectsGrid"></div>
+    <div class="pagination-wrap" id="paginationWrap"></div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-box">
+      <div class="contact-text"><h2>Travaillons<br>ensemble.</h2><p>Ouvert aux opportunités et collaborations.</p></div>
+      <div class="contact-links" id="contactLinks"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="footerName"></span>
+  <span>Fullstack Developer — Lomé, Togo</span>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DATA — modifiez ici pour mettre à jour le site
+// ══════════════════════════════════════════════════
+const DATA = {
+  personal: {
+    name: "Abalo Kondoh",
+    email: "chrisaime42@gmail.com",
+    github: "https://github.com/chrisabalo",
+    linkedin: "https://www.linkedin.com/in/abalokt",
+    location: "Lomé, Togo",
+    bio: "Développeur fullstack passionné et compétent dans la création d'applications web et mobile. Maîtrise des principes de conception, de JavaScript, de React et de la programmation des fonctionnalités techniques avec Node.js et Express.js."
+  },
+  skills: {
+    "Frontend":  ["HTML", "CSS", "JavaScript", "React.js", "React Native", "Bootstrap"],
+    "Backend":   ["Node.js", "Express.js", "RESTful API", "Socket.io", "PHP"],
+    "Outils":    ["Git", "GitHub", "Figma", "WordPress", "Prestashop"],
+    "Autres":    ["Responsive Design", "SEO", "API Design"]
+  },
+  experiences: [
+    {
+      title: "Responsable Ingénierie Logiciels",
+      company: "ICEBRAIN",
+      role: "Chef d'équipe / Rédacteur en chef",
+      year: "2023",
+      tasks: [
+        "Élaborer des plans de projet détaillés, répartition des tâches, échéanciers et ressources.",
+        "Superviser la mise en œuvre pour garantir le respect des délais et des normes de qualité."
+      ]
+    },
+    {
+      title: "Administration Web (Webmestre)",
+      company: "HEAVYMAT INDUSTRY S.A.",
+      role: "Webmaster",
+      year: "2021",
+      tasks: [
+        "Gestion du contenu du site web, exactitude et mise à jour permanente.",
+        "Maintenance technique pour garantir stabilité et performance.",
+        "Gestion des serveurs, disponibilité et sauvegardes régulières.",
+        "Optimisation SEO et analyses de performance.",
+        "Mise en place de mesures de sécurité contre les menaces.",
+        "Intégration de contenu multimédia (images et vidéos).",
+        "Formation des utilisateurs et support technique."
+      ]
+    },
+    {
+      title: "Développeur Web",
+      company: "Innovators Engineers LAB",
+      role: "Fullstack Developer",
+      year: "2020",
+      tasks: [
+        "Création d'interfaces utilisateur attrayantes avec HTML, CSS et JavaScript.",
+        "Gestion de la logique serveur, bases de données avec Node.js, Express.js et PHP.",
+        "Optimisation SEO, intégration de CMS, collaboration avec les UX/UI Designers.",
+        "Gestion de version Git et déploiement continu."
+      ]
+    }
+  ],
+  projects: [
+    {
+      name: "QuickSafe Web",
+      company: "IELAB",
+      year: "2023",
+      url: "https://quickesafeweb.netlify.app/",
+      tech: ["React", "Bootstrap", "RESTful API", "Node.js", "Express.js", "Socket.io"]
+    },
+    {
+      name: "QuickSafe App Mobile",
+      company: "IELAB",
+      year: "2023",
+      url: "https://github.com/chrisabalo/app-quicksafe",
+      tech: ["React Native", "RESTful API", "Socket.io"]
+    },
+    {
+      name: "E-Ambassador",
+      company: "Icebrain Digital",
+      year: "2023",
+      url: "https://github.com/chrisabalo/eambassador",
+      tech: ["React Native", "RESTful API", "Socket.io"]
+    }
+    // Pour ajouter un projet, copiez le bloc ci-dessous et ajoutez une virgule avant :
+    // ,{ name: "Nom du projet", company: "Société", year: "2024", url: "https://...", tech: ["Tech1","Tech2"] }
+  ]
+};
+
+// ══════════════════════════════════════════════════
+//  PAGINATION STATE
+// ══════════════════════════════════════════════════
+const PER_PAGE = 3;
+let page = 1;
+let showAll = false;
+
+// ══════════════════════════════════════════════════
+//  HERO
+// ══════════════════════════════════════════════════
+function renderHero() {
+  const p = DATA.personal;
+  const [first, ...rest] = p.name.split(' ');
+  document.getElementById('heroName').innerHTML =
+    `${first}<span>${rest.join(' ')}<span class="cursor-blink"></span></span>`;
+  document.getElementById('heroBio').textContent = p.bio;
+  document.getElementById('footerName').textContent = `© ${new Date().getFullYear()} ${p.name}`;
+  document.title = `${p.name} — Fullstack Developer`;
+}
+
+// ══════════════════════════════════════════════════
+//  SKILLS
+// ══════════════════════════════════════════════════
+function renderSkills() {
+  const grid = document.getElementById('skillsGrid');
+  grid.innerHTML = '';
+  Object.entries(DATA.skills).forEach(([cat, items], i) => {
+    const card = document.createElement('div');
+    card.className = 'skill-card';
+    card.style.animationDelay = `${i * 0.1}s`;
+    card.innerHTML = `<div class="skill-cat">${cat}</div><div class="skill-tags">${items.map(s => `<span class="tag">${s}</span>`).join('')}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  EXPERIENCE
+// ══════════════════════════════════════════════════
+function renderExperience() {
+  const list = document.getElementById('expList');
+  list.innerHTML = '';
+  DATA.experiences.forEach((exp, i) => {
+    const item = document.createElement('div');
+    item.className = 'exp-item';
+    item.style.animationDelay = `${i * 0.12}s`;
+    item.innerHTML = `
+      <div class="exp-header" onclick="toggleExp(this)">
+        <div class="exp-year">${exp.year}</div>
+        <div class="exp-info"><h3>${exp.title}</h3><p>${exp.company}</p></div>
+        <div class="exp-toggle">+</div>
+      </div>
+      <div class="exp-body">
+        <ul class="exp-tasks">${exp.tasks.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function toggleExp(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.exp-toggle');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.exp-body.open').forEach(b => {
+    b.classList.remove('open');
+    b.previousElementSibling.querySelector('.exp-toggle').textContent = '+';
+  });
+  if (!isOpen) { body.classList.add('open'); toggle.textContent = '−'; }
+}
+
+// ══════════════════════════════════════════════════
+//  PROJECTS + PAGINATION
+// ══════════════════════════════════════════════════
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  const wrap = document.getElementById('paginationWrap');
+  const all = DATA.projects;
+  const total = all.length;
+  const totalPages = Math.ceil(total / PER_PAGE);
+
+  const visible = showAll ? all : all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  // Cards
+  grid.innerHTML = '';
+  visible.forEach((proj, i) => {
+    const card = document.createElement('a');
+    card.className = 'proj-card';
+    card.href = proj.url;
+    card.target = '_blank';
+    card.rel = 'noopener';
+    card.style.animationDelay = `${i * 0.1}s`;
+    const shortUrl = proj.url.replace(/https?:\/\//, '');
+    card.innerHTML = `
+      <div class="proj-meta">
+        <span class="proj-company">${proj.company}</span>
+        <span class="proj-year">${proj.year}</span>
+      </div>
+      <div class="proj-name">${proj.name}</div>
+      <div class="proj-tech">${proj.tech.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="proj-link">↗ <span>${shortUrl}</span></div>`;
+    grid.appendChild(card);
+  });
+
+  // Re-observe new cards
+  setTimeout(() => grid.querySelectorAll('.proj-card').forEach(el => observer.observe(el)), 30);
+
+  // Pagination UI
+  wrap.innerHTML = '';
+  if (total <= PER_PAGE) return;
+
+  // Info
+  const info = document.createElement('div');
+  info.className = 'pagination-info';
+  if (showAll) {
+    info.innerHTML = `Tous les <span>${total}</span> projets affichés`;
+  } else {
+    const from = (page - 1) * PER_PAGE + 1;
+    const to = Math.min(page * PER_PAGE, total);
+    info.innerHTML = `<span>${from}–${to}</span> sur <span>${total}</span> projets`;
+  }
+  wrap.appendChild(info);
+
+  // Page buttons (only when not showing all)
+  if (!showAll) {
+    const controls = document.createElement('div');
+    controls.className = 'pagination-controls';
+
+    const prev = document.createElement('button');
+    prev.className = 'page-btn page-arrow'; prev.textContent = '←'; prev.disabled = page === 1;
+    prev.onclick = () => { page--; renderProjects(); goToProjects(); };
+    controls.appendChild(prev);
+
+    for (let n = 1; n <= totalPages; n++) {
+      const btn = document.createElement('button');
+      btn.className = 'page-btn' + (n === page ? ' active' : '');
+      btn.textContent = n;
+      btn.onclick = ((_n) => () => { page = _n; renderProjects(); goToProjects(); })(n);
+      controls.appendChild(btn);
+    }
+
+    const next = document.createElement('button');
+    next.className = 'page-btn page-arrow'; next.textContent = '→'; next.disabled = page === totalPages;
+    next.onclick = () => { page++; renderProjects(); goToProjects(); };
+    controls.appendChild(next);
+
+    wrap.appendChild(controls);
+  }
+
+  // Toggle button
+  const togBtn = document.createElement('button');
+  togBtn.className = 'show-all-btn';
+  togBtn.innerHTML = showAll
+    ? `<span>← Réduire</span>`
+    : `<span>Voir tous les projets</span><span class="badge">${total}</span>`;
+  togBtn.onclick = () => { showAll = !showAll; page = 1; renderProjects(); if (!showAll) goToProjects(); };
+  wrap.appendChild(togBtn);
+}
+
+function goToProjects() {
+  document.getElementById('projects').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════════
+//  CONTACT
+// ══════════════════════════════════════════════════
+function renderContact() {
+  const p = DATA.personal;
+  const links = [
+    { icon: '✉', label: p.email,    href: `mailto:${p.email}` },
+    { icon: '◈', label: 'GitHub',   href: p.github },
+    { icon: '◉', label: 'LinkedIn', href: p.linkedin },
+  ];
+  const container = document.getElementById('contactLinks');
+  container.innerHTML = '';
+  links.forEach(l => {
+    const a = document.createElement('a');
+    a.className = 'contact-link'; a.href = l.href; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = `<div class="contact-link-icon">${l.icon}</div><span>${l.label}</span>`;
+    container.appendChild(a);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  INTERSECTION OBSERVER (scroll reveal)
+// ══════════════════════════════════════════════════
+const observer = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+  { threshold: 0.1 }
+);
+
+// ══════════════════════════════════════════════════
+//  SCROLL PROGRESS BAR
+// ══════════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('scrollBar').style.width = pct + '%';
+});
+
+// ══════════════════════════════════════════════════
+//  CUSTOM CURSOR
+// ══════════════════════════════════════════════════
+const cursorEl = document.getElementById('cursor');
+const ringEl   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursorEl.style.left = (mx - 4) + 'px';
+  cursorEl.style.top  = (my - 4) + 'px';
+});
+
+(function loop() {
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ringEl.style.left = (rx - 16) + 'px'; ringEl.style.top = (ry - 16) + 'px';
+  requestAnimationFrame(loop);
+})();
+
+document.addEventListener('mouseover', e => {
+  const hov = e.target.closest('a, button, .exp-header');
+  cursorEl.style.transform = hov ? 'scale(2)' : 'scale(1)';
+  ringEl.style.width  = hov ? '48px' : '32px';
+  ringEl.style.height = hov ? '48px' : '32px';
+});
+
+// ══════════════════════════════════════════════════
+//  THEME TOGGLE
+// ══════════════════════════════════════════════════
+const html = document.documentElement;
+const toggleBtn = document.getElementById('themeToggle');
+const STORAGE_KEY = 'ak-theme';
+
+function applyTheme(mode) {
+  if (mode === 'light') {
+    html.classList.add('light');
+    toggleBtn.textContent = '☾';
+    toggleBtn.title = 'Mode sombre';
+  } else {
+    html.classList.remove('light');
+    toggleBtn.textContent = '☀';
+    toggleBtn.title = 'Mode clair';
+  }
+}
+
+// Restore saved preference
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved) applyTheme(saved);
+
+toggleBtn.addEventListener('click', () => {
+  const isLight = html.classList.contains('light');
+  const next = isLight ? 'dark' : 'light';
+  applyTheme(next);
+  localStorage.setItem(STORAGE_KEY, next);
+});
+
+// ══════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════
+renderHero();
+renderSkills();
+renderExperience();
+renderProjects();
+renderContact();
+setTimeout(() => {
+  document.querySelectorAll('.skill-card, .exp-item').forEach(el => observer.observe(el));
+}, 100);
+</script>
+</body>
+</html>
